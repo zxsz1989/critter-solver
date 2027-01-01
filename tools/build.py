@@ -9,6 +9,7 @@ def build(initial=None):
   html=html.replace('/*'+marker+'*/',read(name))
  critter=(root/'critter.html').read_text('utf8')
  critter=re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>', '',critter)
+ critter=critter.replace("iconCanvas.getContext('2d')","iconCanvas.getContext('2d', {willReadFrequently:true})")
  html=html.replace('/*CRITTER*/',base64.b64encode(critter.encode('utf8')).decode())
  html=html.replace('</html>', '<!--\nRawrzcookie coefficient and quality-of-life data\n'+(root/'THIRD-PARTY-NOTICES.txt').read_text('utf-8').strip()+'\n-->\n</html>')
  return html.replace('/*START*/',json.dumps(initial,separators=(',',':')).replace('<',r'\u003c'))
