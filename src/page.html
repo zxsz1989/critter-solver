@@ -73,9 +73,12 @@ const initial=/*START*/;
 /*APP*/
 /*ACCOUNTUI*/
 const SEASON=/*SEASON*/;
+const MONART=/*MONART*/;
 const ICONS=/*ICONS*/;
 const picStyle=document.createElement('style');
 picStyle.textContent=ICONS.map((v,i)=>'.bag'+i+'{background-image:url("'+v+'")}').join('');
+picStyle.textContent+=Object.entries(MONART).map(([id,v])=>'.monArt'+id+'{background-image:url("'+v+'")}').join('');
+picStyle.textContent+=Object.entries(SEASON.families).map(([id,f])=>'.mon'+id+'{--family:'+f.color+'}').join('');
 document.head.append(picStyle);
 const CRITTER="/*CRITTER*/";
 /*PLANNER*/

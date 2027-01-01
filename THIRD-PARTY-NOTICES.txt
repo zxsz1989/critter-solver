@@ -24,3 +24,7 @@ Alchemy Lab ingredient artwork
 16 unmodified PNG files from TT2Optimiser-2 (imgs), renamed by ingredient.
 Upstream license included in src/ingredients/LICENSE.txt (Apache License 2.0).
 Tap Titans 2 game artwork and names belong to their respective owners.
+
+Monument artwork
+33 icon regions from the in-game Transcendence list, Tap Titans 2 by Game Hive.
+Artwork belongs to the game publisher. Used for identification in this player tool.

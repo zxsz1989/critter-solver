@@ -59,7 +59,42 @@ $('mbuild').onchange=()=>{build=+$('mbuild').value;update();calcM()};
 $('mgold').onchange=()=>{gid=+$('mgold').value;update();calcM()};
 $('monArchive').onclick=accountView;
 $('monRestore').onclick=()=>{setPref('mon',null);lastAccount=undefined;syncM()};
+// Preserve solver indices and saved values when sorting the display like the in-game list.
+const displayMon=M.map((_,i)=>i).sort((a,b)=>Number(!!M[a].max)-Number(!!M[b].max));
+function monBadge(i,rank=0,jump=false){
+ const m=M[i],tag=jump?'button':'span';
+ return '<'+tag+' class="monBadge mon'+m.family+'" '+(jump?'type="button" data-locate="'+i+'" title="定位到 '+m.en+'"':'')+'>'+
+ (rank?'<em>'+rank+'</em>':'')+
+ '<i aria-hidden="true" class="monArt monArt'+m.id+'"></i>'+
+ '<span class="monName"><b>'+m.en+'</b><small>'+m.bonus+'</small></span></'+tag+'>'
+}
+function monGroup(i,pos){
+ const m=M[i],prev=M[displayMon[pos-1]];
+ if(prev&&!!prev.max===!!m.max&&prev.family===m.family)return '';
+ const label=m.max?'Max Lv. '+m.max:SEASON.families[m.family].name;
+ if(prev?.max&&m.max)return '';
+ return '<h3 class="monGroup '+(m.max?'capped':'mon'+m.family)+'">'+label+'</h3>'
+}
+$('mResult').addEventListener('click',e=>{
+ const hit=e.target.closest('[data-locate]');if(!hit)return;
+ const input=$('lv'+hit.dataset.locate);
+ input.focus({preventScroll:true});input.select();input.scrollIntoView({block:'center'})
+});
+// Optional private snapshot. Applying it only changes the editable simulation.
+$('useMonShot').onclick=()=>{
+ const shot=initial?.monSnapshot;
+ if(!shot||account!==embedded)return;
+ M.forEach((m,i)=>{
+  const row=shot.rows[m.id];
+  showNumber($('lv'+i),row.lv,true);$('en'+i).checked=!!row.e;
+ });
+ showNumber($('budget'),shot.balance,false);
+ note('monNote','已载入 '+shot.date+' 实机快照 · 仅用于试算，未改写账号档案');
+ calcM()
+};
 function syncM(){
+ $('useMonShot').hidden=!initial?.monSnapshot||account!==embedded;
+ if(!$('useMonShot').hidden)note('useMonShot','使用实机快照 · '+initial.monSnapshot.date);
  $('mbuild').value=build;$('mgold').value=gid;
  if(lastAccount===account&&$('monList').children.length){calcM();return}
  lastAccount=account;
@@ -70,9 +105,10 @@ function syncM(){
  $('mythSets').value=SEASON.sets.Mythic.filter(x=>sets.includes(x)).length;
  $('solo').value=+d.raidStats?.['Solo Raid World Reached']||0;
  $('days').value=Math.max(1,Math.floor((Date.now()-Date.UTC(2026,10,26))/86400000)+1);
- $('monList').innerHTML=M.map((m,i)=>{
+ $('monList').innerHTML=displayMon.map((i,pos)=>{
+  const m=M[i];
   const obj=src['SeasonalArtifact'+m.id],v=Number(obj?.lv)||0;
-  return '<div class="monEdit"><span><b>'+m.en+'</b><small>'+(m.max?'Max Lv. 40':'')+'</small></span><input class="levelK" type="text" inputmode="decimal" aria-label="'+m.en+'等级" min="0" max="'+(m.max||10000000)+'" id="lv'+i+'" title="'+v+'" data-exact="'+v+'" value="'+kLevel(v)+'"><label class="check"><input id="en'+i+'" type="checkbox" '+(+obj?.e?'checked':'')+'>Enchanted</label></div>'
+  return monGroup(i,pos)+'<div class="monEdit">'+monBadge(i)+'<input class="levelK" type="text" inputmode="decimal" aria-label="'+m.en+'等级" min="0" max="'+(m.max||10000000)+'" id="lv'+i+'" title="'+v+'" data-exact="'+v+'" value="'+kLevel(v)+'"><label class="check"><input id="en'+i+'" type="checkbox" '+(m.max?'disabled aria-label="Max Lv. 40"':(+obj?.e?'checked':''))+'><span>'+(m.max?'Max Lv. 40':'Enchanted')+'</span></label></div>'
  }).join('');
  $('budget').value='';delete $('budget').dataset.exact;$('budget').title='';$('reserve').checked=false;
  const calc=currentM();
@@ -81,6 +117,7 @@ function syncM(){
 }
 function currentM(){
  const lv=M.map((m,i)=>numValue($('lv'+i),true)),ench=M.map((m,i)=>$('en'+i).checked);
+ note('monStats','Monuments '+lv.filter(n=>n>0).length+' / '+M.length+'　✦ Enchanted '+ench.filter((e,i)=>e&&lv[i]>0&&!M[i].max).length+' / '+M.filter(m=>!m.max).length);
  const stats=account?.data?.playerStats||{},s=kit.estimate(lv,ench,+stats.Mementos);
  const direct=stats['Mementos Balance'];
  const free=direct!=null?+direct:s.left;
@@ -97,7 +134,8 @@ function calcM(){
   const budget=numValue($('budget'));
   if(!Number.isFinite(budget)||budget<0)throw Error('请输入非负余额，如 1.5e80');
   if(!lv.some(Boolean)){box.innerHTML='<h2>先添加 Monuments</h2><p>选择上方「导入账号」读取完整导出或 Bagu 数据，也可以直接在下面填入等级。只对本赛季已发现的 Monuments 计算。</p>';return}
-  const reserved=$('reserve').checked?s.next:0;
+  const complete=s.count>=M.length+M.filter(m=>!m.max).length;
+  const reserved=$('reserve').checked&&!complete?s.next:0;
   const cfg={budget:Math.max(0,budget-reserved),step,build,gold:gid,goldWeight:+$('weight').value,factors:{
     soloRaidWorld:+$('solo').value,seasonDay:+$('days').value,activeSpell:+$('spells').value,
     equipmentSet:account?.data?.equipmentSets?.length||0,eventSet:+$('eventSets').value,mythicSet:+$('mythSets').value}};
@@ -105,14 +143,14 @@ function calcM(){
   const plan=kit.monuments(lv,ench,cfg),upgrade=plan.rows.filter(x=>x.b>x.a).sort((x,y)=>y.spent-x.spent);
   const byEff=plan.rows.filter(x=>x.eff>-Infinity).sort((x,y)=>y.eff-x.eff);
   const enchant=plan.rows.filter(x=>x.enchant>0).sort((x,y)=>y.enchant-x.enchant);
-  const line=(a,b,c,d)=>'<div class="planRow"><span><b>'+a+'</b><small>'+b+'</small></span><span><b>'+c+'</b><small>'+d+'</small></span></div>';
-  const picks=upgrade.map(x=>line(M[x.i].en,'',kLevel(x.a)+' → '+kLevel(x.b),'+'+kLevel(x.b-x.a)+' 级 · '+sci(x.spent))).join('');
-  const ranks=byEff.map((x,i)=>line((i+1)+'　'+M[x.i].en,'','花费 '+sci(10**x.cost),'相对效率 '+(10**(x.eff-byEff[0].eff)*100).toFixed(2)+'%')).join('');
+  const line=(a,b,c,d)=>'<div class="planRow">'+monBadge(a,b,true)+'<span><b>'+c+'</b><small>'+d+'</small></span></div>';
+  const picks=upgrade.map(x=>line(x.i,0,kLevel(x.a)+' → '+kLevel(x.b),'+'+kLevel(x.b-x.a)+' 级 · '+sci(x.spent))).join('');
+  const ranks=byEff.map((x,i)=>line(x.i,i+1,'花费 '+sci(10**x.cost),'相对效率 '+(10**(x.eff-byEff[0].eff)*100).toFixed(2)+'%')).join('');
   box.innerHTML='<div class="line"><h2>'+builds[build]+' · '+gold[gid]+'</h2><small class="push">升级 '+upgrade.length+' 座</small></div>'+
    tileStats([['预计花费',sci(plan.spent)],['剩余余额',sci(Math.max(0,budget-plan.spent))],['收益分 Δlog₁₀',plan.gain.toFixed(2)]])+
    (picks||'<p>当前预算下没有可执行的升级，请检查可用余额、预留费用与升级步长。</p>')+
-   '<div class="nextBuy"><b>第 '+(s.count+1)+' 次发现或附魔 · '+sci(s.next)+'</b><p>未附魔的无上限 Monuments，按预计独立收益排序</p>'+
-   (enchant.slice(0,3).map(x=>M[x.i].en).join('　›　')||'暂无候选')+'</div>'+
+   (complete?'<p>所有 Monuments 已完成 Enchant。</p>':'<div class="nextBuy"><b>第 '+(s.count+1)+' 次 Discover / Enchant · '+sci(s.next)+'</b><p>按 Enchant 预计收益排序，点名称定位到等级</p>'+
+   '<div class="monChoice">'+(enchant.slice(0,3).map((x,n)=>monBadge(x.i,n+1,true)).join('')||'暂无候选')+'</div></div>')+
    '<details><summary>再升 '+kLevel(step)+' 级的相对效率 · '+byEff.length+' 座</summary>'+ranks+'</details>'+
    '<p class="small">比较单项加成和所有 Monuments 伤害的合计收益。模拟步长 '+kLevel(step)+'，批量搜索 '+kLevel(plan.chunk)+' 级。升级计划不含附魔，附魔榜仅供选择参考，不保证全局最优。</p>';
  }catch(e){note('mResult',e.message)}

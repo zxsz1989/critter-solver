@@ -1,22 +1,23 @@
 <main id="monPage" class="module" hidden>
- <div class="card moduleHead"><div><small>TRANSCENDENCE　/　S14</small><h1>Monuments</h1><p id="monNote"></p></div><div class="line"><button id="monArchive">账号档案</button><button id="monRestore">还原等级</button></div></div>
+ <div class="card moduleHead"><div><small>TRANSCENDENCE　/　S14</small><h1>Monuments</h1><p id="monNote"></p><p id="monStats"></p></div><div class="line"><button id="monArchive">账号档案</button><button id="monRestore">还原等级</button></div></div>
  <div class="toolsGrid">
  <section class="card controls">
   <h2>分配 Mementos</h2>
   <div class="twocol"><label>伤害流派<select id="mbuild"></select></label><label>金币来源<select id="mgold"></select></label></div>
-  <label>可用余额<input id="budget" type="text" maxlength="40" placeholder="如 1.5e80"></label>
+  <button id="useMonShot" hidden></button>
+  <label>可用 Mementos<input id="budget" type="text" maxlength="40" placeholder="如 1.5e80"></label>
   <div class="line"><button id="estimate">使用估算</button><small id="estimateNote"></small></div>
   <div class="twocol"><label>升级步长<select id="stride"><option>1</option><option>10</option><option>100</option><option selected>1000</option></select></label><label>Active Spells<input id="spells" type="number" min="0" max="12" value="4"></label></div>
   <details><summary>加成与预算设置</summary><div class="twocol">
   <label>Event Sets<input id="eventSets" type="number" min="0"></label><label>Mythic Sets<input id="mythSets" type="number" min="0"></label>
   <label>赛季天数<input id="days" type="number" min="1"></label><label>Solo Raid World<input id="solo" type="number" min="0"></label></div>
-  <label class="check"><input id="reserve" type="checkbox">预留下一次发现或附魔的费用</label></details>
+  <label class="check"><input id="reserve" type="checkbox">预留下一次 Discover / Enchant 的费用</label></details>
   <button class="primary" id="planM">计算升级方案</button>
   <p class="small">按技能模拟的金币权重折算收益。赛季击杀、Fairy 与 Chesterson 计数按单位权重估算。等级与累计值有舍入误差，请优先输入游戏余额。</p>
   <p class="small"><a target="_blank" rel="noopener noreferrer" href="https://tt2.bagu.biz/monuments/?lang=cn">Bagu Monuments参考 ↗</a>　<a target="_blank" rel="noopener noreferrer" href="https://github.com/rawrzcookie/TT2_CSV">游戏数值表 ↗</a></p>
  </section>
  <div class="out"><div id="mResult" class="card panel"></div>
- <section class="card panel"><div class="line"><h2>My Monuments</h2><small class="push">0 代表未发现</small></div><p class="small">等级可输入 12.50k 或 12500，点击可查看精确值。试算不会改写档案。</p><div id="monList"></div></section></div>
+ <section class="card panel"><div class="line"><h2>My Monuments</h2><small class="push">0 代表未发现</small></div><p class="small">按游戏分组显示，等级上限为 40 的排在最后。点推荐项可定位到对应等级，支持 12.50k 或 12500。</p><div id="monList"></div></section></div>
  </div>
 </main>
 <main id="alchemyPage" class="module" hidden>

@@ -13,6 +13,10 @@ def build(initial=None):
  html=html.replace('/*CRITTER*/',base64.b64encode(critter.encode('utf8')).decode())
  icons=['data:image/png;base64,'+base64.b64encode((root/'src'/'ingredients'/(name.lower()+'.png')).read_bytes()).decode() for name in json.loads(read('season.json'))['ing']]
  html=html.replace('/*ICONS*/',json.dumps(icons))
+ monuments=json.loads(read('season.json'))['mon']
+ tiles={m['id']:'data:image/png;base64,'+base64.b64encode((root/'src'/'monuments'/(str(m['id'])+'.png')).read_bytes()).decode() for m in monuments}
+ assert len(set(tiles.values()))==len(monuments)
+ html=html.replace('/*MONART*/',json.dumps(tiles))
  html=html.replace('</html>', '<!--\nRawrzcookie coefficient and quality-of-life data\n'+(root/'THIRD-PARTY-NOTICES.txt').read_text('utf-8').strip()+'\n-->\n</html>')
  return html.replace('/*START*/',json.dumps(initial,separators=(',',':')).replace('<',r'\u003c'))
 if __name__=='__main__':
