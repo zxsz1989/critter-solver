@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1119">
+<title>TT2 工具箱 · 技能树 · 纪念碑 · 炼金 · Critter</title>
+<style>/*STYLE*/
+/*KITCSS*/</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="logo" data-icon="mark"></div><strong>TT2 工具箱</strong><nav id="tabbar" aria-label="工具切换"><button>技能树</button><button>纪念碑</button><button>炼金</button><button>Critter</button></nav>
+<span class="push"></span>
+<button class="subtle" id="about" data-icon="help">数据说明</button>
+<button id="showSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h6m4 0h10M2 18h10m4 0h6"/><circle cx="10" cy="6" r="2.5"/><circle cx="14" cy="18" r="2.5"/></svg>模拟设置</button>
+<button id="openImport" data-icon="in">导入账号</button>
+</div></header>
+<dialog id="settings"><aside>
+<div class="line"><h2>模拟设置</h2><button class="subtle" id="reset" data-icon="undo">重置</button><button id="hideSettings" aria-label="关闭设置" data-icon="x"></button></div>
+<div class="twocol">
+<label>技能点总数<input id="sp" type="number" min="1" max="315709" step="1" inputmode="numeric"></label>
+<label>最高关卡<input id="stage" type="number" min="0" max="999999999" placeholder="不限" inputmode="numeric"></label>
+</div>
+<p class="small">1 – 315,709 点　·　最高关卡留空则全部解锁</p>
+<h3>伤害流派</h3><div id="builds" class="tiles" role="group" aria-label="伤害流派"></div>
+<h3>金币来源</h3><div id="golds" class="segments" role="group" aria-label="金币来源"></div>
+<h3>分配方式</h3><div id="methods" class="segments" role="group" aria-label="分配方式"></div>
+<p class="small" id="methodNote"></p>
+<details id="advanced"><summary>高级参数与套装</summary>
+<div class="twocol">
+<label>金币权重<input type="number" id="weight" min="0" max="1" step=".01"></label>
+<label>打 Boss 秒数<input type="number" id="secs" min="0" max="120" step=".1"></label>
+<label>锻造等级<input type="number" id="cp" min="0" max="10000" inputmode="numeric"></label>
+<label>导出格式版本<input id="ver" maxlength="11"></label>
+</div>
+<label class="check"><input type="checkbox" id="qol">全树重算预留辅助技能</label>
+<label class="check"><input type="checkbox" id="contracts">允许追加双契约和恐怖契约</label>
+<div id="gearlist"></div>
+<p class="small">按拥有的套装选择。自动激活的游戏开关仍需在手机中确认。</p>
+</details>
+<button id="calc" class="primary" data-icon="bolt">计算方案</button>
+<div id="error" role="alert" hidden></div>
+</aside></dialog>
+<main id="skillPage"><article>
+<div class="card overview">
+<div class="line"><span class="status" id="source"></span><span class="push"></span><div id="modes" class="segments" role="group" aria-label="模拟场景"></div></div>
+<div class="identity"><div id="bigIcon"></div><div><h1 id="profile"></h1><p id="summary"></p></div></div>
+<div class="stats"><section><small>方案已分配</small><b id="used">—</b></section><section><small id="deltaLabel">新增点数</small><b id="delta">—</b></section><section><small>剩余点数</small><b id="left">—</b></section></div>
+<div id="strip"></div>
+
+</div>
+
+<div class="card detail">
+<div class="toolbar"><div id="views" role="group" aria-label="查看方案"></div><span class="push"></span>
+<button id="archive">档案</button><button class="subtle" id="download" data-icon="download">下载</button>
+<button id="export" data-icon="copy">复制方案</button></div>
+<div id="detailbody"></div>
+<div id="pager"><button class="subtle" id="revert" data-icon="undo">撤销手调</button><span class="push"></span><button id="apply" data-icon="check">设为补点起点</button></div>
+<p id="editMsg" role="status"></p>
+</div>
+<div id="hints" role="status" hidden></div>
+<div class="foot"><span>本地计算　·　按需同步</span><span>非官方工具　/　72 项技能</span></div>
+</article>
+</main>
+/*MOREHTML*/
+<dialog id="modal"><div class="line"><h2 id="mtitle"></h2><button aria-label="关闭" class="subtle push" id="close" data-icon="x"></button></div><div id="mbody"></div></dialog>
+<noscript>请启用 JavaScript 后使用本地计算。</noscript>
+<script>/*ENGINE*/</script>
+<script>
+const DATA=/*DATA*/;
+const initial=/*START*/;
+/*ARCHIVE*/
+/*APP*/
+/*ACCOUNTUI*/
+const SEASON=/*SEASON*/;
+const CRITTER="/*CRITTER*/";
+/*PLANNER*/
+/*TOOLS*/
+boot();
+</script>
+</body></html>

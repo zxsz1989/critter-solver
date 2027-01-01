@@ -1,5 +1,5 @@
 const fs=require('fs'), assert=require('node:assert/strict');
-const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+const html=fs.readFileSync(require('node:path').join(__dirname,'..','critter.html'),'utf8');
 const search7=new Function(html.slice(html.indexOf('function* search7'),html.indexOf('const el7='))+';return search7')();
 
 // Independent rules for replay and exhaustive small-board comparison.

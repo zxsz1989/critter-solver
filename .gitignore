@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*Personal*.html
+*.local.*
+
+node_modules/
+.env*
+*.log
+*Personal*.html
+TT2-account-*.json

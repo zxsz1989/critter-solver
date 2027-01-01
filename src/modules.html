@@ -1,0 +1,37 @@
+<main id="monPage" class="module" hidden>
+ <div class="card moduleHead"><div><small>TRANSCENDENCE　/　S14</small><h1>纪念碑升级</h1><p id="monNote"></p></div><div class="line"><button id="monArchive">账号档案</button><button id="monRestore">还原等级</button></div></div>
+ <div class="toolsGrid">
+ <section class="card controls">
+  <h2>分配 Mementos</h2>
+  <div class="twocol"><label>伤害流派<select id="mbuild"></select></label><label>金币来源<select id="mgold"></select></label></div>
+  <label>可用余额<input id="budget" type="text" maxlength="40" placeholder="如 1.5e80"></label>
+  <div class="line"><button id="estimate">使用估算</button><small id="estimateNote"></small></div>
+  <div class="twocol"><label>升级步长<select id="stride"><option>1</option><option>10</option><option>100</option><option selected>1000</option></select></label><label>激活法术数量<input id="spells" type="number" min="0" max="12" value="4"></label></div>
+  <details><summary>加成与预算设置</summary><div class="twocol">
+  <label>活动套装<input id="eventSets" type="number" min="0"></label><label>神话套装<input id="mythSets" type="number" min="0"></label>
+  <label>赛季天数<input id="days" type="number" min="1"></label><label>单人突袭世界<input id="solo" type="number" min="0"></label></div>
+  <label class="check"><input id="reserve" type="checkbox">预留下一次发现或附魔的费用</label></details>
+  <button class="primary" id="planM">计算升级方案</button>
+  <p class="small">按技能模拟的金币权重折算收益。季节击杀、仙女与宝箱计数按单位权重估算。等级与累计值有舍入误差，请优先输入游戏余额。</p>
+  <p class="small"><a target="_blank" rel="noopener noreferrer" href="https://tt2.bagu.biz/monuments/?lang=cn">Bagu 纪念碑参考 ↗</a>　<a target="_blank" rel="noopener noreferrer" href="https://github.com/rawrzcookie/TT2_CSV">游戏数值表 ↗</a></p>
+ </section>
+ <div class="out"><div id="mResult" class="card panel"></div>
+ <section class="card panel"><div class="line"><h2>我的纪念碑</h2><small class="push">0 代表未发现</small></div><p class="small">等级可输入 12.50k 或 12500，点击可查看精确值。试算不会改写档案。</p><div id="monList"></div></section></div>
+ </div>
+</main>
+<main id="alchemyPage" class="module" hidden>
+ <div class="card moduleHead"><div><small>ALCHEMY LAB　/　2026.12</small><h1>炼金配方</h1><p>本期 136 种组合 · 2026-12-27 配方快照 · 库存在本机保存</p></div><div class="line"><button id="sampleStock">示例库存</button><button id="resetStock">清空库存</button></div></div>
+ <div class="toolsGrid"><section class="card controls">
+ <h2>材料库存</h2><div id="stock"></div>
+ <label><span id="objectiveIcon"></span>首选奖励<select id="objective"></select></label>
+ <label><span id="secondIcon"></span>余料兼顾<select id="second"></select></label>
+ <button class="primary" id="brew">计算合成顺序</button>
+ <button id="allBrew">对比各奖励最大值</button>
+ <p class="small">先尽量多换首选奖励，再比较次选。假设配方已解锁、可重复制作，不计首制解锁成本。若活动限制领取次数，请以游戏为准。</p>
+ <a target="_blank" rel="noopener noreferrer" href="https://tt2.bagu.biz/alchemy/?lang=cn">Bagu 炼金活动页 ↗</a></section>
+ <div class="out"><section class="card panel" id="aResult"></section>
+ <section class="card panel"><div class="line"><h2>配方图鉴</h2><span class="push"></span><small id="nRecipes"></small></div>
+ <div class="twocol"><label>材料<select id="filterA"></select></label><label>结果<select id="filterB"></select></label></div>
+ <div id="recipes"></div></section></div></div>
+</main>
+<section id="critterPage" hidden><iframe id="solver" title="Critter Haven 截图求解器 V7" allow="clipboard-write; web-share"></iframe></section>

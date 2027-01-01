@@ -1,0 +1,115 @@
+#tabbar{display:flex;align-items:center;gap:4px;padding:3px;border-radius:12px;background:#0a1019;border:1px solid var(--edge)}
+#tabbar button{padding:7px 14px;border:1px solid transparent;color:var(--dim);background:transparent;min-height:32px}
+#tabbar button[aria-pressed=true]{background:#1e3d3b;color:var(--accent);border-color:#336154}
+#tabbar button:hover{color:white}
+#critterPage{height:calc(100dvh - 59px);max-width:1900px;margin:auto}
+#solver{display:block;width:100%;height:100%;border:0}
+.module{max-width:1240px;color:var(--ink)}
+.moduleHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 24px;background:radial-gradient(ellipse at 90% 10%,#1d3e40,transparent 70%),var(--bg);margin-bottom:14px}
+.moduleHead small{color:var(--accent);letter-spacing:2px;font-weight:bold}
+.moduleHead h1{margin:3px 0}
+.module p,.module small{color:var(--dim);overflow-wrap:anywhere}
+.module p{font-size:13px;margin:8px 0 12px}
+.moduleHead p{margin:0}
+.module a{color:var(--accent);text-decoration:none;font-size:13px}
+.toolsGrid{display:grid;grid-template-columns:minmax(320px,360px) minmax(0,1fr);gap:15px;align-items:start}
+.controls,.panel{padding:20px;min-width:0}
+.controls>label,.module .twocol{display:block;margin:12px 0}
+.module .twocol{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.module input:not([type=checkbox]),.module select{width:100%;font-size:15px;font-weight:500;height:39px;margin-top:5px;padding:7px 9px}
+.module details{margin:14px 0;border-top:1px solid var(--edge);padding-top:12px}
+.module .primary,#allBrew{margin-top:8px;width:100%}
+.module .small{font-size:12px;line-height:1.7;color:var(--muted)}
+.module .out{display:grid;gap:15px;min-width:0}
+.planRow,.monEdit,.compareReward{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--edge);padding:10px 2px}
+.planRow span:last-child{text-align:right}
+.planRow span:last-child b,.compareReward b{color:var(--accent)}
+.planRow small,.monEdit small{display:block;color:var(--muted);font-size:12px}
+.monEdit>span{flex:1}
+.monEdit input[type=number]{width:105px;margin:0}
+.monEdit label{margin:0;white-space:nowrap}
+.nextBuy{background:#342b20;border:1px solid #59462a;padding:14px;border-radius:12px;color:var(--gold);margin-top:14px}
+.nextBuy p{margin:4px 0;font-size:12px}
+#stock{display:grid;grid-template-columns:1fr 1fr;gap:7px 13px;margin-top:12px}
+#stock label{display:flex;align-items:center;justify-content:space-between}
+#stock input[type=number]{width:72px;margin:0;font-size:14px;padding:5px 7px;height:34px}
+.material{display:inline-flex;align-items:center;color:var(--mat);gap:5px;font-size:13px;white-space:nowrap}
+.material:before{content:'';display:inline-block;width:10px;height:12px;background:linear-gradient(120deg,#fff6,transparent 55%),var(--mat);clip-path:polygon(50% 0%,100% 30%,80% 90%,35% 100%,0 55%)}
+.brewStep{gap:3px}
+#recipes{max-height:55vh;overflow:auto}
+.compareReward{width:100%;border:0;border-top:1px solid var(--edge);background:none;border-radius:0}
+body[data-tool="critter"]{overflow:hidden}
+.module .accountMetrics b{font-size:16px}
+@media(max-width:1100px){
+ #tabbar button{padding:6px 9px}
+ #about{font-size:0;padding:6px;gap:0}
+ .bar strong{font-size:16px}
+}
+@media(max-width:950px){
+ .bar{height:auto;min-height:50px;flex-wrap:wrap;padding:5px 0;gap:4px}
+ #tabbar{order:5;width:100%;padding:2px}
+ #tabbar button{flex:1;min-height:30px;padding:5px 2px}
+ #critterPage{height:calc(100dvh - 91px)}
+ .controls,.panel{padding:14px}
+ .toolsGrid{grid-template-columns:300px minmax(0,1fr);gap:9px}
+ #stock input[type=number]{width:63px}
+ .module .accountMetrics b{font-size:14px}
+}
+@media(max-width:760px){
+ .bar strong{font-size:14px}
+ .toolsGrid{display:block}
+ .moduleHead{align-items:flex-start;flex-direction:column;padding:14px;margin-bottom:9px}
+ .moduleHead h1{font-size:21px}
+ .module .out{margin:10px 0}
+ .module select,.module input:not([type=checkbox]){font-size:16px}
+ .module .accountMetrics{gap:4px}
+ .module .accountMetrics div{padding:9px 1px;font-size:11px}
+ .module .accountMetrics b{font-size:12px}
+ .planRow,.monEdit{font-size:13px}
+ .monEdit input[type=number]{width:86px}
+ #critterPage{height:calc(100dvh - 82px)}
+ .bar #tabbar button{font-size:13px}
+}
+@media(max-width:569px){
+ #forest.all{--row:clamp(30px,calc((100svh - 336px)/15),52px)}
+}
+@media(max-width:569px) and (max-height:799px){
+ #forest.all{grid-template-columns:repeat(3,minmax(0,1fr));--row:clamp(26px,calc((100svh - 309px)/10),47px);--sz:min(6.9vw,calc(var(--row) - 8px))}
+ .all .branchHead svg,.all .branchHead span{display:none}
+ .all .branchHead strong,.all .branchHead b{font-size:11px}
+ .all .tile b{right:-3px}.all .node .tile i{right:-4px}
+}
+@media(min-width:761px) and (max-width:950px) and (min-height:716px){
+ #forest.all{--row:clamp(32px,calc((100svh - 380px)/10),88px);--sz:min(52px,calc(var(--row) - 10px))}
+}
+.ingredient{width:29px;height:29px;flex:none;filter:drop-shadow(0 1px 1px #0007)}
+.material:before{display:none}
+.material,.rewardLabel{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.rewardLabel{color:var(--ink)}
+.rewardLabel svg{width:25px;height:25px}
+.brewStep>span,.brewStep>span:last-child b,.compareReward{display:flex;align-items:center;gap:4px}
+.brewStep>span:last-child{display:block}
+.brewStep>span:last-child b{justify-content:flex-end}
+.brewStep>span:last-child .rewardLabel{color:var(--accent)}
+#stock input[type=number]{padding:4px 5px;width:63px}
+#stock label{gap:4px}
+#stock{gap:9px 12px}
+.monEdit input.levelK{width:108px;min-width:0;margin:0;font-size:14px;text-align:center;padding:4px}
+#largeGoal{display:inline-flex;align-items:center}
+#objectiveIcon,#secondIcon{margin-right:4px}
+@media(max-width:480px){
+ .ingredient{width:24px;height:24px}
+ .brewStep span{font-size:12px}
+ .brewStep .ingredient{width:21px;height:21px}
+ .brewStep>span,.brewStep b,.brewStep .material{gap:2px}
+ .monEdit input.levelK{width:85px;font-size:14px}
+ #stock{gap:7px}
+ .monEdit label{font-size:11px}
+ .monEdit{gap:5px}
+}
+@media(max-width:360px){
+ .brewStep >span:first-child{flex-direction:column;gap:0;line-height:1}
+ .monEdit input.levelK{width:76px}
+ #stock input[type=number]{width:53px}
+ .material{gap:2px}
+}

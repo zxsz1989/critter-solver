@@ -1,0 +1,14 @@
+{
+  "name": "tt2-skill-lab",
+  "private": true,
+  "scripts": {
+    "start": "node tools/local-api.cjs",
+    "test": "node tests/archive.cjs && node tests/api.cjs && node tests/planners.cjs && node tests/check.cjs && node tests/solver.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.8.1"
+  }
+}
