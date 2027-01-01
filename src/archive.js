@@ -2,7 +2,7 @@
 // Archive stores normalized game exports, independent of simulated levels, settings and credentials.
 function Archives(lab){
  const SP='Skill Points Owned',MS='Max Prestige Stage',CP='Crafting Power';
- const labels={skillTree:'技能树',equipmentSets:'装备套装',playerStats:'玩家统计',gemstones:'宝石',passiveSkills:'被动技能',splashStats:'跳关属性',monuments:'纪念碑',artifacts:'神器',petLevels:'宠物',raidStats:'突袭统计',raidCards:'突袭卡',raid_card_research:'卡牌研究','clanTechResearchID.Rewards':'公会研究',gemstonesResearch:'宝石研究',boostedCards:'强化卡',titanCards:'泰坦卡',titanResearch:'泰坦研究'};
+ const labels={skillTree:'Skill Tree',equipmentSets:'Equipment Sets',playerStats:'Player Stats',gemstones:'Gemstones',passiveSkills:'Passive Skills',splashStats:'Skip Stats',monuments:'Monuments',artifacts:'Artifacts',petLevels:'Pets',raidStats:'Raid Stats',raidCards:'Raid Cards',raid_card_research:'Raid Card Research','clanTechResearchID.Rewards':'Clan Research',gemstonesResearch:'Gemstone Research',boostedCards:'Boosted Cards',titanCards:'Titan Cards',titanResearch:'Titan Research'};
  const kinds=['个人预设','游戏导出','Bagu','官方 API','补充数据','手填'];
  const own=(o,k)=>Object.hasOwn(o,k);
  const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);

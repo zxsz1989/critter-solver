@@ -206,7 +206,7 @@ function SkillLab(data) {
     const notes=[];
     if(o.stage&&o.stage<root.stage)notes.push('主技能需要 '+root.stage+' 层，目前仅计算已解锁分支。');
     if(!o.append&&o.qol&&Object.keys(data.quality[data.keys[o.build]][data.keys[o.gold]]).length===1)
-      notes.push('该组合缺少专用辅助模板，借用同流派模板并排除仙女专属项。');
+      notes.push('该组合缺少专用辅助模板，借用同流派模板并排除 Fairy 专属项。');
     if(o.append&&!o.tree.some(Boolean))throw Error('请先导入技能树，或选择全树重算');
     function finish(t){
       validate(t,o.stage,o.sp);

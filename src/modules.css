@@ -113,3 +113,82 @@ body[data-tool="critter"]{overflow:hidden}
  #stock input[type=number]{width:53px}
  .material{gap:2px}
 }
+
+.material .bagItem{background-position:center;background-repeat:no-repeat;background-size:contain;display:inline-block;width:29px;height:29px;flex:none;filter:drop-shadow(0 1px 1px #0006)}
+#scanDrop{position:relative;display:flex;gap:8px;justify-content:center;align-items:center;border:1px dashed #4c937e;border-radius:11px;padding:12px 5px;background:#15322f;color:var(--accent);font-size:14px;cursor:pointer;margin-top:13px}
+#scanDrop:focus-within{outline:2px solid var(--accent)}
+#scanDrop input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#scanStatus{margin:7px 0;color:var(--dim);font-size:12px}
+#undoScan{min-height:30px;padding:3px 7px}
+#modal:has(.scanRows){width:min(620px,96vw);padding:16px}
+.scanRows{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.scanRows label{display:flex;align-items:center;justify-content:space-between;gap:4px;border:1px solid var(--edge);border-radius:8px;padding:4px 9px;background:var(--well)}
+.scanRows .unread{border-color:#f3af52;background:#2e261d}
+.scanRows input[type=number]{font-size:15px;width:65px;padding:6px 4px;text-align:center;margin:0}
+.scanRows canvas{width:46px;height:50px;border-radius:4px}
+#scanError:not(:empty){color:var(--gold)}
+#modal .scanRows+p{margin:2px 0}
+@media(max-width:510px){
+ .material .bagItem{width:25px;height:25px}
+ .brewStep .bagItem{width:22px;height:22px}
+ .scanRows label{padding:3px 4px;gap:2px}
+ .scanRows .material{flex-direction:column;font-size:10px;gap:0;min-width:35px}
+ .scanRows canvas{width:38px;height:42px}
+ .scanRows input[type=number]{width:49px;font-size:16px}
+ #modal:has(.scanRows){padding:10px}
+}
+
+#stock label,#stock input,.scanRows label,.monEdit>span,.planRow>span,.selected>div,.cell .node{min-width:0}
+#stock{grid-template-columns:repeat(2,minmax(0,1fr))}
+#stock .material{font-size:12px}
+#stock input[type=number]{max-width:42%;font-variant-numeric:tabular-nums}
+#gearlist{grid-template-columns:1fr}
+#builds button,#golds button,.nodeName,#tabbar button,.rewardLabel,.monEdit b,.branchHead strong,.planRow b,#gearlist label,#profile{white-space:normal;line-height:1.2}
+.nodeName{overflow-wrap:anywhere;max-width:100%;text-align:center}
+.cell .node{max-width:100%}
+#forest.one{--row:119px}
+#forest.one .nodeName{font-size:13px}
+.brewStep>span:first-child{flex-wrap:wrap}
+.brewStep>span:last-child{flex:1 0 41%}
+.brewStep .rewardLabel{text-align:right}
+.planRow small:empty,.monEdit small:empty{display:none}
+#monPage .controls>.twocol:first-of-type{grid-template-columns:1fr}
+#tabbar button{font-size:13px}
+#profile{font-size:clamp(18px,1.65vw,25px)}
+@media(max-width:1100px){
+ #tabbar button{font-size:12px}
+ #stock .material{font-size:11px}
+ #stock .bagItem{width:23px;height:23px}
+}
+@media(min-width:761px) and (max-width:950px),(max-width:480px){
+ .brewStep>span:first-child{flex-direction:column;gap:1px;align-items:start;line-height:1}
+ .brewStep>span:last-child{flex-basis:53%}
+ #stock{gap:7px}
+ #stock input[type=number]{width:52px;font-size:16px}
+}
+@media(max-width:570px){
+ .bar #tabbar button{font-size:clamp(10px,2.95vw,13px);flex:auto;white-space:nowrap}
+ #forest.one .nodeName{font-size:11px}
+ #forest.one{--row:108px}
+ .tiles button{flex-direction:column}
+ .scanRows .material{min-width:40px}
+ .scanRows input[type=number]{min-width:0}
+ #profile{font-size:17px}
+}
+@media(max-width:360px){
+ .scanRows canvas{width:31px;height:34px}
+ #stock label{display:grid;justify-items:center;grid-template-columns:100%}
+ #stock input[type=number]{width:100%;max-width:100%;text-align:center}
+}
+
+#stock .material,.scanRows .material{color:#e4edf7}
+@media(min-width:951px) and (max-width:1110px){#tabbar button{padding-inline:6px}}
+@media(max-width:430px){.monEdit>span,.selected h2{overflow-wrap:anywhere}}
+
+#forest .nodeName{min-height:2.4em;align-content:center;text-wrap:balance;background:none}
+#forest .nodeName{font-weight:600;text-shadow:0 1px 3px #000,1px 0 2px #090f18,-1px 0 2px #090f18}
+#forest .cell .node{width:100%}
+#forest.all .nodeName{font-size:clamp(10px,.78vw,13px);letter-spacing:-.15px}
+#forest.all .cell:nth-child(1) .nodeName{width:max-content;max-width:180%}
+#forest .nodeName{background-color:#101925dc;border-radius:4px}
+@media(min-width:761px) and (max-width:1199px){#forest.all .nodeName{font-size:11px}}

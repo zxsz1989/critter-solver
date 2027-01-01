@@ -24,6 +24,7 @@ function writeArchive(next,prev){
   if(!next)throw Error('浏览器不允许清除存储，请在浏览器设置中删除本页数据。');
   storageMessage='浏览器未能保存。本次只在当前页面生效，建议下载档案备份。';
  }
+ setPref('mon',null);setPref('skill',null);lastAccount=undefined;
  account=next||embedded;previous=prev;
 }
 function imported(){
@@ -35,7 +36,7 @@ function activate(label){
 function timeLabel(s){
  return s?(s.via+' · '+(s.at?new Date(s.at).toLocaleString('zh-CN',{hour12:false}):'原始快照')+(s.partial?' · 部分更新':'')):'尚未导入'
 }
-const dimensions={[SP]:'技能点',[MS]:'最高关卡',[CP]:'锻造等级',...records.labels};
+const dimensions={[SP]:'Skill Points',[MS]:'Max Prestige Stage',[CP]:'Crafting Power',...records.labels};
 function archiveValue(p,k){
  const d=p?.data;
  if(!d)return '—';
@@ -49,7 +50,7 @@ function metrics(p){
 function accountView(){
  const p=account;
  modal('账号档案','<p id="archiveNote"></p>'+(p?metrics(p)+
- '<p class="small">时间为本机导入时间。部分更新表示该组中仍有旧值。宝石、被动等扩展数据保存在档案中，暂不计入评分。</p>'+
+ '<p class="small">时间为本机导入时间。部分更新表示该组中仍有旧值。Gemstones、Passive Skills等扩展数据保存在档案中，暂不计入评分。</p>'+
  '<div class="historyList">'+Object.entries(dimensions).filter(([k])=>[SP,CP,MS].includes(k)||p.data[k]).map(([k,n])=>
  '<div><span><b>'+n+'</b><small>'+timeLabel(p.stamps[k])+'</small></span><strong>'+archiveValue(p,k)+'</strong></div>').join('')+'</div>':'')+
  '<button class="primary" id="nextImport">导入或更新账号</button><div class="archiveOps">'+
@@ -84,8 +85,8 @@ function reviewImport(x,via,live=false){
  const current=account;
  modal('核对账号更新','<div id="originLine"><label>数据来源<select id="via"><option>游戏导出</option><option>Bagu</option><option>官方 API</option><option>补充数据</option></select></label>'+
  (current?'<label>写入方式<select id="combine"><option value="merge">更新同一账号</option><option value="new">换号或重建</option></select></label>':'')+'</div>'+
- '<div id="review"></div><label id="fixCp" hidden>锻造等级（数据中缺失，请补填）<input id="cpCheck" type="number" min="0" max="10000" inputmode="numeric"></label>'+
- '<div role="alert" id="planError"></div><p class="small">确认后在本浏览器保存账号及上一版档案。不会保存令牌。技能代码仅供试算。</p>'+
+ '<div id="review"></div><label id="fixCp" hidden> Crafting Power （数据中缺失，请补填）<input id="cpCheck" type="number" min="0" max="10000" inputmode="numeric"></label>'+
+ '<div role="alert" id="planError"></div><p class="small">确认后在本浏览器保存账号及上一版档案。不会保存令牌。技能代码会记住试算进度，不替换档案。</p>'+
  '<button id="commit" class="primary">确认导入</button><button class="subtle" id="cancelImport">取消</button>');
  const mode=$('combine'),origin=$('via'),commit=$('commit'),err=$('planError');
  origin.value=via;
@@ -103,7 +104,7 @@ function reviewImport(x,via,live=false){
     const from=archiveValue(old,k),to=archiveValue(p,k),diff=old&&from!==to;
     return '<div><span><b>'+dimensions[k]+'</b><small>'+(changed.includes(k)?(p.stamps[k].partial?'部分更新':'本次读取'):to==='—'?'未提供':'沿用 · '+timeLabel(p.stamps[k]))+'</small></span><strong>'+(diff?from+' → ':'')+to+'</strong></div>'
    }).join('')+'</div><p class="small">'+(extras.length?'扩展数据 '+extras.length+' 组 · 本次更新 '+extras.filter(k=>changed.includes(k)).length+' 组。':'')+
-   (kept.includes(CP)?'Bagu 补录的锻造等级沿用原档案。':'')+
+   (kept.includes(CP)?'Bagu 补录的 Crafting Power 沿用原档案。':'')+
    (kept.includes('equipmentSets')?'套装列表为空，已保留旧套装。':'')+'</p>'+
    (old?'<p class="accountWarn">'+(rolled?'有数值降低，请检查是否为旧数据或其他账号。':'')+(!old.id||!p.id||!(x.player_code||x.playerCode)?'导出缺少可核对的账号标识，请确认是同一个账号。':'账号标识一致。')+'</p>':
    current?'<p class="accountWarn">将独立建立档案，不沿用原账号的任何字段。</p>':'');
@@ -116,7 +117,7 @@ function reviewImport(x,via,live=false){
      let next=p;
      if(!$('fixCp').hidden){
       const value=$('cpCheck').value;
-      if(!value)throw Error('请先填写锻造等级。');
+      if(!value)throw Error('请先填写 Crafting Power 。');
       next=records.plan(old,x,origin.value,Date.now(),value).p;
      }
      writeArchive(next,current);activate('档案已更新');

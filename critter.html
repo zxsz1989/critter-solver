@@ -158,6 +158,38 @@
         #loadingArea:not(.hidden) {display:block}
         [hidden]{display:none!important}
     </style>
+<style id="toolbox-theme">
+:root{color-scheme:dark;--bg:#0c1119;--card:#151d29;--line:#293445;--green:#63e5bc;--hint:#a8b8ca}
+body{background:var(--bg)!important;color:#eff4fa;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+body>div.max-w-6xl{max-width:1260px;padding-top:14px}
+body .bg-white,body .bg-white\/90{background:var(--card)!important}
+body .bg-slate-50,body .bg-slate-100,body .bg-slate-200,body .bg-slate-50\/50,body [class*="bg-emerald-50"],body [class*="bg-purple-50"],body [class*="bg-blue-50"],body .bg-indigo-50,body .bg-purple-100{background:#1c2736!important}
+body [class*="bg-amber-"],body [class*="bg-yellow-"]{background:#342b20!important}
+body .bg-emerald-100,body #saveStatusBadge{background:#173832!important;color:var(--green)!important}
+body [class*="text-slate-"],body .text-purple-950,body .text-indigo-800{color:#e8eef6}
+body .text-slate-400,body .text-slate-500,body .text-slate-600,#proofDetails,.coord-label{color:var(--hint)}
+body [class*="text-emerald-"],body [class*="text-blue-"],body [class*="text-purple-"],body [class*="text-indigo-"]{color:var(--green)}
+body [class*="text-amber-"],body [class*="text-yellow-"]{color:#ffc468}
+body .border:not(.palette-btn):not(.cell),body .border-dashed,body [class*="border-slate-"]{border-color:var(--line)!important}
+header .bg-gradient-to-br,#confirmExtractBtn,#solveBtn,#nextStepBtn,#generateGifBtn,#shareGifBtn,#stop7,label[for="imageUpload"]{background:var(--green)!important;color:#0c2722!important;box-shadow:none!important}
+body button:hover:not(:disabled){filter:brightness(1.14)}
+body #modes7{background:#0e1621;border:1px solid var(--line)}
+body #modes7 span{color:var(--hint)}
+body #modes7 input:checked+span,#scoreDisplay.unproven{background:#1b3635;color:var(--green);box-shadow:none;border-color:#285044}
+body input,body select,body #bar7{accent-color:var(--green)}
+body .palette-btn.selected{background:#1c3939!important;border-color:var(--green)!important}
+body .palette-btn:not(.selected):not(.merge-source){border-color:#38445b}
+body .bg-slate-800{background:#0c1119}
+body #paletteDetails summary,body .bg-slate-100\/80{background:#1c2736!important}
+body .bg-lime-100,body .bg-indigo-600{background:#173832!important;color:#88f3d1!important}
+body .bg-red-50{background:#40242a!important;color:#ffadb6!important}
+body .text-red-500,body .text-red-600,body .text-red-700{color:#ff98a7}
+body #downloadGifLink{background:#243446;color:#dbf4ff}
+body #gifSpeedSelect{border-color:#38475b}
+body #scoreDisplay:not(.unproven){color:#63e5bc}
+body #saveStatusBadge{max-width:100%;white-space:normal}
+</style>
+
 </head>
 <body class="min-h-screen text-slate-800">
 
@@ -2848,6 +2880,26 @@ el7('solveBtn').addEventListener('click',runSolver);
     window.addEventListener('load', function() {
         restoreSavedSessionOrLoadDemo();
     });
+</script>
+<script>
+(function(){
+ const key='tt2.critter.preferences.1';
+ const selectors=['#autoExtractToggle','#gifSpeedSelect','#toleranceSlider','input[name=mode7]'];
+ function store(){
+  try{localStorage.setItem(key,JSON.stringify({auto:document.getElementById('autoExtractToggle').checked,speed:document.getElementById('gifSpeedSelect').value,threshold:document.getElementById('toleranceSlider').value,mode:document.querySelector('input[name=mode7]:checked').value}))}catch{}
+ }
+ try{
+  const saved=JSON.parse(localStorage.getItem(key));
+  if(saved){
+   document.getElementById('autoExtractToggle').checked=!!saved.auto;
+   document.getElementById('gifSpeedSelect').value=saved.speed;
+   document.getElementById('toleranceSlider').value=saved.threshold;document.getElementById("toleranceVal").textContent=saved.threshold;
+   for(const b of document.querySelectorAll('input[name=mode7]'))if(b.value===saved.mode)b.checked=true
+  }
+ }catch{}
+ document.addEventListener('change',e=>{if(selectors.some(sel=>e.target.matches(sel))){store();if(e.target.matches("input[name=mode7]"))saveAppState()}});
+ document.getElementById('clearSaveBtn').addEventListener('click',()=>{try{localStorage.removeItem(key)}catch{}});
+})();
 </script>
 </body>
 </html>

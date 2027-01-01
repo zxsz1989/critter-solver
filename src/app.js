@@ -1,7 +1,7 @@
 'use strict';
 const lab=SkillLab(DATA), S=lab.skills, $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US');
-const builds=['金枪','飞船','分身','宠物','天堂圣击','飞刀'],gold=['仙女','黄金之心','宝箱怪'];
-const branches=['骑士','召唤师','督军','法师','盗贼','炼金术士'];
+const builds=['Gold Gun','Clan Ship','Shadow Clone','Pet','Heavenly Strike','Dagger'],gold=['Fairy','Heart of Gold','Chesterson'];
+const branches=['Knight','Summoner','Warlord','Sorcerer','Rogue','Alchemist'];
 const inks=['#fa8880','#f5b16b','#f5d466','#6aaeff','#65dab0','#c19afb'];
 const icons=['gun','ship','clone','pet','bolt','dagger'],colors=['#ffbe61','#79baff','#be9aff','#ff917e','#fbe486','#75e9c1'];
 const sigils=['sword','pet','ship','bolt','dagger','alchemy'];
@@ -30,7 +30,7 @@ const zh=('骑士之勇 骑士团 天使光辉 迈达斯意志 致命重击 活�
 '幻影复仇 极限突破 永恒黑暗 法力虹吸 法力怪 次元转移 闪电打击 禁忌契约 幻影控制 梦魇傀儡师 恐怖契约 '+
 '盗窃大师 暗杀 召唤飞刀 隐形 背刺 毒刃 伏击 致命专注 弱点投掷 幸运骰子 幻影之刃 死亡标记 快速致富 '+
 '炼金转化 金枪 宝箱怪熏香 迈达斯终极 金枪爆发 爱情药水 迈达斯溢流 黄金射击 萌芽之盐 皇家契约 爆破专家 贤者之流 远古精通').split(' ');
-const gearNames=['骑士套装','召唤师套装','督军套装','法师套装','盗贼套装','炼金套装','Chains 分身','堕落天使','多重施法 +1','Valkyrie +1'];
+const gearNames=['Shae, the Radiant Beacon','Ignus, the Volcanic Phoenix','Ironheart, the Crackling Tiger','Kor, the Whispering Wave','Styxsis, the Single Touch','Rygal, the Brilliant Engineer','Chained Clockwork','The Fallen Angel','Forsaken Battlemage','Flowering Falconer'];
 $('gearlist').innerHTML=gearNames.map((n,i)=>'<label class="check" title="'+lab.gearKeys[i]+'"><input type="checkbox" value="'+lab.gearKeys[i]+'">'+n+'</label>').join('');
 const gears=()=>Array.from($('gearlist').querySelectorAll('input'));
 let base,tree,last,backup,build,gid,append,mode,view,filter=-1,query='',worker=null,ticket=0,dirty=false,source,working=false;
@@ -59,6 +59,7 @@ function detect(t){
  if(Math.max(...g)>0)gid=g.indexOf(Math.max(...g));
 }
 function setBase(v,label){
+ resumeTree=null;
  base=v.tree.slice();if(base.some(Boolean))detect(base);source=label;append=base.some(Boolean);
  $('sp').value=v.sp;$('stage').value=v.stage||'';$('cp').value=v.cp;
  $('ver').value=v.version||'8.2.0';
@@ -98,8 +99,9 @@ function compute(jump=false){
   if(r.error){$('source').textContent='等待有效输入';message('error',r.error);message('hints','参数无效，未更新方案。请打开“模拟设置”修正输入。');return}
   disable(false);
   last=r;tree=r.tree.slice();dirty=false;
+  if(resumeTree){tree=resumeTree;dirty=true;resumeTree=null}
   render();
-  if(!$('monPage').hidden){syncM();calcM()}
+  if(!$('monPage').hidden)syncM()
   if(jump)$('settings').close();
  }
  function fallback(){try{done(lab.calculate(opt))}catch(e){done({error:e.message})}}
@@ -123,7 +125,7 @@ $('reset').onclick=()=>{if(confirm('恢复账号档案和默认参数，清除�
 function render(){
  const used=lab.spend(tree),delta=used-lab.spend(base),cap=+$('sp').value;
  $('source').textContent=dirty?'手动调整':source;
- $('profile').textContent=builds[build]+' · '+gold[gid]+'金币';
+ $('profile').textContent=builds[build]+' · '+gold[gid];
  $('bigIcon').style.setProperty('--color',colors[build]); $('bigIcon').innerHTML=svg(icons[build]);
  const changes=tree.filter((n,i)=>n!==base[i]).length;
  $('summary').textContent=fmt(cap)+' SP　/　'+changes+' 项'+(base.some(Boolean)?'调整':'分配')+'　/　Boss '+$('secs').value+' 秒';
@@ -135,10 +137,10 @@ function render(){
  message('hints',dirty?'手调后请核对余量，可将调整结果设为新的补点起点。':last.notes.join(' '));
  $('revert').disabled=!dirty;
  $('apply').disabled=!used;
- detail();
+ detail();rememberSkill();
 }
 function detail(){
- group('views',['技能树',base.some(Boolean)?'变化':'明细','列表'],[2,0,1].indexOf(view),i=>{view=[2,0,1][i];zoom=-1;filter=-1;query='';detail()});
+ group('views',['Skill Tree',base.some(Boolean)?'变化':'明细','列表'],[2,0,1].indexOf(view),i=>{view=[2,0,1][i];zoom=-1;filter=-1;query='';detail()});
  $('pager').hidden=!view;
  if(view===2){forest();return}
  $('detailbody').innerHTML=(view?'<div id="filter"><select aria-label="筛选分支"><option value="-1">全部分支</option>'+branches.map((b,i)=>'<option value="'+i+'">'+b+'</option>').join('')+'</select><input aria-label="搜索技能" placeholder="搜索中文或英文技能名"></div>':'')+'<div id="list"></div>';
@@ -156,8 +158,8 @@ function list(){
  if(!a.length){$('list').innerHTML='<div class="empty">'+(view?'没有匹配的技能':'没有等级变化，可提高预算或查看技能树。')+'</div>';return}
  $('list').innerHTML='<table><thead><tr><th>技能名称</th><th class="branchcell">分支</th><th>'+(view?'调整等级':'等级变化')+'</th><th>'+(view?'已用 SP':'增减 SP')+'</th></tr></thead><tbody>'+a.map(i=>{
   const s=S[i],l=tree[i],points=s.cost[l]-(view?0:s.cost[base[i]]),j=s.branch;
-  const adjust='<div class="level"><button data-i="'+i+'" data-d="-1" aria-label="降低'+zh[i]+'" '+(!l?'disabled':'')+'>−</button><input type="number" inputmode="numeric" aria-label="'+zh[i]+'等级" min="0" max="'+s.max+'" data-i="'+i+'" value="'+l+'"><button data-i="'+i+'" data-d="1" aria-label="升级'+zh[i]+'" '+(l===s.max?'disabled':'')+'>+</button></div>';
-  return '<tr><td><div class="name"><span class="badge" style="--color:'+inks[j]+'">'+svg(sigils[j])+'</span><div><b>'+zh[i]+'</b><small>'+s.name+(view?' · 上限 '+s.max:'')+'</small></div></div></td><td class="branchcell" style="color:'+inks[j]+'">'+branches[j]+'</td><td>'+(view?adjust:'<div class="change">'+base[i]+svg('arrow')+'<strong>'+l+'</strong></div>')+'</td><td class="'+(view?'':points<0?'negative':'positive')+'">'+(!view&&points>0?'+':'')+fmt(points)+'</td></tr>'
+  const adjust='<div class="level"><button data-i="'+i+'" data-d="-1" aria-label="降低'+S[i].name+'" '+(!l?'disabled':'')+'>−</button><input type="number" inputmode="numeric" aria-label="'+S[i].name+'等级" min="0" max="'+s.max+'" data-i="'+i+'" value="'+l+'"><button data-i="'+i+'" data-d="1" aria-label="升级'+S[i].name+'" '+(l===s.max?'disabled':'')+'>+</button></div>';
+  return '<tr><td><div class="name"><span class="badge" style="--color:'+inks[j]+'">'+svg(sigils[j])+'</span><div><b>'+s.name+'</b><small>'+(view?'Max Lv. '+s.max:'')+'</small></div></div></td><td class="branchcell" style="color:'+inks[j]+'">'+branches[j]+'</td><td>'+(view?adjust:'<div class="change">'+base[i]+svg('arrow')+'<strong>'+l+'</strong></div>')+'</td><td class="'+(view?'':points<0?'negative':'positive')+'">'+(!view&&points>0?'+':'')+fmt(points)+'</td></tr>'
  }).join('')+'</tbody></table>';
  function edit(i,n){
   const t=tree.slice();t[i]=n;
@@ -177,14 +179,14 @@ $('modal').onclose=()=>{if(!$('modal').open)$('mbody').replaceChildren()};
 $('close').onclick=()=>$('modal').close();
 const apiReady=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&document.querySelector('meta[name="tt2-api"][content="local"]');
 function openApi(){
- const help='<p>游戏内打开「选项 → 服务 → Player API Token」生成玩家令牌。无需提供游戏密码。</p>';
+ const help='<p>游戏内打开「Options → Services → Player API Token」生成玩家令牌。无需提供游戏密码。</p>';
  if(!apiReady){
   modal('API 同步 · 需要本机服务',help+'<p>当前是静态版，支持直接粘贴游戏导出或官方接口的 JSON 响应。在线同步还需站主向 Game Hive 申请应用令牌。</p><p>在完整项目目录运行 <code>tools/start-local.ps1</code>，按提示输入应用令牌，再从本机服务地址打开模拟器。应用令牌不要放进网页或 GitHub。</p><a href="https://tt2-docs.gamehivegames.com/" target="_blank" rel="noopener noreferrer">查看 Game Hive 官方说明 ↗</a><button id="importBack" class="primary">返回文件和文本导入</button>');
   $('importBack').onclick=()=>$('openImport').click();return
  }
  modal('从 Game Hive 同步',help+
  '<label>玩家令牌<input id="pt" type="password" autocomplete="off" maxlength="36" spellcheck="false" placeholder="仅在本次请求中使用"></label>'+
- '<p>本机服务仅向 Game Hive 发送玩家令牌，请求技能树、技能点、最高关卡、套装、纪念碑及赛季收支。不保存令牌。同步后可预览并合并账号数据，每次请求后请等待两分钟。</p>'+
+ '<p>本机服务仅向 Game Hive 发送玩家令牌，请求Skill Tree、Skill Points、Max Prestige Stage、Equipment Sets、Monuments及赛季收支。不保存令牌。同步后可预览并合并账号数据，每次请求后请等待两分钟。</p>'+
  '<div id="apiMsg" role="status"></div><button id="syncNow" class="primary">同步并计算</button><button id="importBack" class="subtle">返回文件和文本导入</button>');
 
  const pt=$('pt'),status=$('apiMsg'),btn=$('syncNow'),back=$('importBack');
@@ -250,7 +252,7 @@ $('download').onclick=()=>{
 };
 $('about').onclick=()=>{
  const csv='https://github.com/rawrzcookie/TT2_CSV/blob/'+DATA.csv+'/csv/',repo='https://github.com/rawrzcookie/rawrzcookie.github.io/tree/'+DATA.model+'/javascripts/';
- modal('数据来源与适用范围','<p>四合一 · <a href="https://tt2.bagu.biz/monuments/?lang=cn" target="_blank" rel="noopener noreferrer">纪念碑资料</a> · <a href="https://tt2.bagu.biz/alchemy/?lang=cn" target="_blank" rel="noopener noreferrer">本期炼金配方</a> · <a href="https://github.com/zxsz1989/critter-solver" target="_blank" rel="noopener noreferrer">项目仓库</a>。纪念碑和炼金使用离线快照，需按赛季更新。Critter 独立保存棋盘。</p><h3>技能表 · '+DATA.csv.slice(0,8)+'</h3><p>来自社区维护的 <a href="'+csv+'SkillTreeInfo2.0.csv" target="_blank" rel="noopener noreferrer">技能数据</a>、<a href="'+csv+'ActiveSkillInfo.csv" target="_blank" rel="noopener noreferrer">主动技能</a> 和 <a href="'+csv+'EquipmentSetInfo.csv" target="_blank" rel="noopener noreferrer">套装数据</a>，本地快照不会随游戏自动变化。中文为参考译名，核对请看英文。</p><h3>计算模型 · '+DATA.model.slice(0,8)+'</h3><p>参考 <a href="'+repo+'" target="_blank" rel="noopener noreferrer">Rawrzcookie</a> 的系数和辅助模板。技能以对数收益评分，金币权重默认 0.70。日常和冲层用同一 Boss 约 1 秒、10 秒估算闪电打击，假设分身开启并达到可用等级。契约和多重施法假设有足够法力维持。</p><p>仅补点保留现有等级，只在已点亮技能中优化。全树重算先选择主技能、辅助项和可行前置路径，再以动态规划分配其余点数。仅在已选路径和评分模型内比较，不保证全局最优。手调后请先点“设为补点起点”，再改参数。</p><p>六个分支共 72 项，全满 '+fmt(DATA.cap)+' 点是表内理论容量。实际受关卡、前置、单级成本和设置限制。最高关卡留空或填 0 时忽略关卡限制。</p><p>完整导出读取技能树、持有点数、最高关卡、锻造与相关套装。导入时按关键技能等级猜测伤害流派与金币来源，需自行核对。未逐项模拟纪念碑、宝石、装备词条、回蓝、实战法术覆盖和每小时收益。</p><p>账号档案及上一版保存在本浏览器，可在「档案」中清除。个人版自带的初始导出随文件保存。文本和文件只在本地解析。玩家令牌同步通过本机服务联系 Game Hive，不保存令牌。默认 8.2.0 仅为技能树导出格式字段。游戏和数据权利归原作者所有。</p>');
+ modal('数据来源与适用范围','<p>四合一 · <a href="https://tt2.bagu.biz/monuments/?lang=cn" target="_blank" rel="noopener noreferrer">纪念碑资料</a> · <a href="https://tt2.bagu.biz/alchemy/?lang=cn" target="_blank" rel="noopener noreferrer">本期炼金配方</a> · <a href="https://github.com/zxsz1989/critter-solver" target="_blank" rel="noopener noreferrer">项目仓库</a>。纪念碑和炼金使用离线快照，需按赛季更新。Critter 独立保存棋盘。</p><h3>技能表 · '+DATA.csv.slice(0,8)+'</h3><p>来自社区维护的 <a href="'+csv+'SkillTreeInfo2.0.csv" target="_blank" rel="noopener noreferrer">技能数据</a>、<a href="'+csv+'ActiveSkillInfo.csv" target="_blank" rel="noopener noreferrer">主动技能</a> 和 <a href="'+csv+'EquipmentSetInfo.csv" target="_blank" rel="noopener noreferrer">套装数据</a>，本地快照不会随游戏自动变化。游戏名称按英文显示，搜索也可输入中文别名。</p><h3>计算模型 · '+DATA.model.slice(0,8)+'</h3><p>参考 <a href="'+repo+'" target="_blank" rel="noopener noreferrer">Rawrzcookie</a> 的系数和辅助模板。技能以对数收益评分，金币权重默认 0.70。日常和冲层用同一 Boss 约 1 秒、10 秒估算 Lightning Strike，假设 Shadow Clone 开启并达到可用等级。Contracts 和 Multi-Cast 假设有足够 Mana维持。</p><p>仅补点保留现有等级，只在已点亮技能中优化。全树重算先选择主技能、辅助项和可行前置路径，再以动态规划分配其余点数。仅在已选路径和评分模型内比较，不保证全局最优。手调后请先点“设为补点起点”，再改参数。</p><p>六个分支共 72 项，全满 '+fmt(DATA.cap)+' 点是表内理论容量。实际受关卡、前置、单级成本和设置限制。Max Prestige Stage留空或填 0 时忽略关卡限制。</p><p>完整导出读取技能树、持有点数、Max Prestige Stage、Crafting Power 与相关套装。导入时按关键技能等级猜测伤害流派与金币来源，需自行核对。未逐项模拟Monuments、Gemstones、装备词条、回蓝、实战法术覆盖和每小时收益。</p><p>账号档案及上一版保存在本浏览器，可在「档案」中清除。个人版自带的初始导出随文件保存。文本和文件只在本地解析。玩家令牌同步通过本机服务联系 Game Hive，不保存令牌。默认 8.2.0 仅为技能树导出格式字段。游戏和数据权利归原作者所有。</p>');
 };
 // Original skill emblems. The two layers describe the main shape and its facets.
 const shapes={
@@ -309,7 +311,7 @@ function checkLevel(i,n){
  if(!Number.isInteger(n)||n<0||n>s.max)return '等级应为 0 至 '+s.max+' 的整数';
  const cost=lab.spend(t)-lab.spend(tree),left=+$('sp').value-lab.spend(tree);
  try{lab.validate(t,+$('stage').value,Number.MAX_SAFE_INTEGER)}catch(e){
-  return S.reduce((m,k,j)=>m.replace(k.name,zh[j]),e.message)
+  return e.message
  }
  if(cost>left)return '还差 '+fmt(cost-left)+' 点，请先降低其他技能等级。';
  return '';
@@ -323,8 +325,8 @@ function nodeHTML(i){
   S.reduce((sum,x,j)=>sum+(x.branch===s.branch&&x.tier<s.tier?x.cost[tree[j]]:0),0)<s.req);
  const state=locked?'未解锁':l===s.max?'已满级':l?'已点亮':'未点亮';
  return '<div class="cell" style="grid-column:'+col+';grid-row:'+s.tier+'">'+line+
- '<button type="button" data-skill="'+i+'" class="node '+(l?'on':'off')+(l===s.max?' full':'')+(locked?' locked':'')+'" title="'+zh[i]+' · '+s.name+' '+l+'/'+s.max+' · '+state+'" aria-label="'+zh[i]+' '+l+' 级，'+state+'">'+
- '<span class="tile">'+emblem(i)+'<b>'+l+'</b>'+(mark?'<i class="'+(change<0?'down':'')+'">'+(change>0?'+':'')+change+'</i>':'')+(locked?'<u></u>':'')+'</span><span class="nodeName">'+zh[i]+'</span></button></div>'
+ '<button type="button" data-skill="'+i+'" class="node '+(l?'on':'off')+(l===s.max?' full':'')+(locked?' locked':'')+'" title="'+s.name+' '+l+'/'+s.max+' · '+state+'" aria-label="'+S[i].name+' '+l+' 级，'+state+'">'+
+ '<span class="tile">'+emblem(i)+'<b>'+l+'</b>'+(mark?'<i class="'+(change<0?'down':'')+'">'+(change>0?'+':'')+change+'</i>':'')+(locked?'<u></u>':'')+'</span><span class="nodeName">'+S[i].name+'</span></button></div>'
 }
 const positions=[];
 S.forEach((s,i)=>{positions[i]=s.tier===1?2:s.tier===2?S.slice(0,i).filter(x=>x.branch===s.branch&&x.tier===2).length+1:positions[lab.index[s.parent]]});
@@ -349,8 +351,8 @@ function forest(){
 }
 function inspectSkill(i){
  const s=S[i],l=tree[i],j=s.branch,p=lab.index[s.parent],c=s.cost,free=+$('sp').value-lab.spend(tree);
- const prereq=[p!==undefined?zh[p]+' ≥ 1 级':'',s.req?'前几层累计 '+s.req+' 点':'',s.stage?'最高关卡 ≥ '+fmt(s.stage):''].filter(Boolean);
- modal(branches[j]+' · 第 '+s.tier+' 层','<div class="inspector" style="--hue:'+pigments[j]+';--tone:'+inks[j]+'"><div class="selected"><span class="tile">'+emblem(i)+'</span><div><h2>'+zh[i]+'</h2><small>'+s.name+'</small></div><strong>'+l+' / '+s.max+'</strong></div>'+
+ const prereq=[p!==undefined?S[p].name+' ≥ 1 级':'',s.req?'前几层累计 '+s.req+' 点':'',s.stage?'Max Prestige Stage ≥ '+fmt(s.stage):''].filter(Boolean);
+ modal(branches[j]+' · 第 '+s.tier+' 层','<div class="inspector" style="--hue:'+pigments[j]+';--tone:'+inks[j]+'"><div class="selected"><span class="tile">'+emblem(i)+'</span><div><h2>'+s.name+'</h2></div><strong>'+l+' / '+s.max+'</strong></div>'+
  '<p>起始 '+base[i]+' 级　已用 '+fmt(c[l])+' 点　剩余 '+fmt(free)+' 点</p>'+
  '<div class="adjust"><button id="less" '+(!l?'disabled':'')+'>− 1</button><input aria-label="目标等级" type="number" inputmode="numeric" id="target" min="0" max="'+s.max+'" value="'+l+'"><button id="more" '+(l===s.max?'disabled':'')+'>+ 1</button></div>'+
  '<div class="adjust prices"><span>'+(!l?'最低等级':'返还 '+(c[l]-c[l-1])+' 点')+'</span><button id="confirmLevel">设置等级</button><span>'+(l===s.max?'已满级':'需要 '+(c[l+1]-c[l])+' 点')+'</span></div>'+
